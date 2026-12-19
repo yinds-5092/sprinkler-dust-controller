@@ -8,7 +8,7 @@
  *      后面的字符就整体后移，屏幕上看就是"字段之间空档忽大忽小"。
  *   2. 直接一次连续写一整行（如标定图、"SET CLOCK"）从来没错过。
  *
- * 所以这里不再让页面直接咨硬件：
+ * 所以这里不再让页面直接怼硬件：
  *   - LCD_Clear / LCD_Pos / LCD_WriteData / LCD_Char / LCD_Num2 / LCD_Num3
  *     只操作 RAM 里的影子缓冲 lcd_shadow[4][16]
  *   - 页面画完，Ui_Refresh 调 LCD_Flush()，每行只设一次地址，
