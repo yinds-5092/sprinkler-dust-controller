@@ -1,0 +1,38 @@
+name: cn-typo-fix
+on:
+  push:
+    paths:
+      - '.github/workflows/cn-typo-fix.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          test -f .github/workflows/cn-typo-fix.yml || exit 0
+          python3 - <<'PY'
+          fixes=[("bsp_lcd.c","让页面直接咨硬件","让页面直接怼硬件"),
+                 ("bsp_rtc.c","把这个窗口彼底关掉","把这个窗口彻底关掉"),
+                 ("cfg.c","电机堆转发热","电机堵转发热"),
+                 ("ui.c","电机堆转发热","电机堵转发热")]
+          for p,a,b in fixes:
+              s=open(p,encoding="utf-8").read()
+              if a in s:
+                  open(p,"w",encoding="utf-8",newline="").write(s.replace(a,b))
+                  print("fixed",p)
+              elif b in s:
+                  print("already ok",p)
+              else:
+                  raise SystemExit("pattern not found: "+p)
+          PY
+      - name: commit
+        run: |
+          git config user.name "yinds-5092"
+          git config user.email "yinds5092@163.com"
+          git rm -q .github/workflows/cn-typo-fix.yml
+          git add -A
+          git commit -m "修正4处中文注释错字" || exit 0
+          git push
